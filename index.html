@@ -190,39 +190,33 @@
 
     <div class="form-group">
       <label for="fullName">Full Name *</label>
-      <input type="text" id="fullName" value="Anonymus O. Tieno" placeholder="e.g. Jane W. Mwangi" />
+      <input type="text" id="fullName" value="Elseba Marenya" placeholder="e.g. Elseba Marenya" />
     </div>
 
     <div class="form-group">
       <label for="jobTitle">Job Title *</label>
-      <input type="text" id="jobTitle" value="Marketing Manager" placeholder="e.g. Senior Underwriter" />
+      <input type="text" id="jobTitle" value="Sustainability Manager" placeholder="e.g. Sustainability Manager" />
     </div>
 
     <div class="form-group">
-      <label for="subsidiary">Subsidiary / Entity *</label>
+      <label for="subsidiary">Subsidiary *</label>
       <select id="subsidiary"></select>
     </div>
 
     <div class="row-2">
       <div class="form-group">
-        <label for="directLine">Direct Line (Optional)</label>
-        <input type="text" id="directLine" value="+254-020-2900000" placeholder="+254-020-2900000" />
+        <label for="mobile">Mobile (Optional)</label>
+        <input type="text" id="mobile" value="+254 709 008 000" placeholder="+254 709 008 000" />
       </div>
       <div class="form-group">
-        <label for="ext">Ext (Optional)</label>
-        <input type="text" id="ext" value="1400" placeholder="e.g. 1400" />
+        <label for="directLine">Office / Direct Line (Optional)</label>
+        <input type="text" id="directLine" value="+254 20 400 8000" placeholder="+254 20 400 8000" />
       </div>
     </div>
 
-    <div class="row-2">
-      <div class="form-group">
-        <label for="mobile">Personal Mobile (Optional)</label>
-        <input type="text" id="mobile" value="+254 (722) 000 000" placeholder="+254 (722) 000 000" />
-      </div>
-      <div class="form-group">
-        <label for="email">Work Email *</label>
-        <input type="email" id="email" value="anonymus@firstassurance.co.ke" placeholder="name@firstassurance.co.ke" />
-      </div>
+    <div class="form-group">
+      <label for="email">Work Email *</label>
+      <input type="email" id="email" value="Elseba.Marenya@firstassurance.co.ke" placeholder="name@firstassurance.co.ke" />
     </div>
 
     <div class="form-group">
@@ -275,7 +269,7 @@
 <script>
   /**
    * ============================================================================
-   * CENTRAL CONFIGURATION — EDIT THIS SECTION TO UPDATE BANNERS OR SUBSIDIARIES
+   * CENTRAL CONFIGURATION — EDIT THIS SECTION TO ADD/UPDATE SUBSIDIARIES OR BANNERS
    * ============================================================================
    */
   const BASE_ASSET_URL = "https://samwagura.github.io/fa-email-signature/assets";
@@ -283,12 +277,16 @@
   // High-res PNG logo exported at 2x or 3x (e.g., 510x120 px) displayed at 170x40 px
   const LOGO_URL = `${BASE_ASSET_URL}/first-assurance-logo.png`;
 
-  // Subsidiary mapping using official First Assurance Primary Colours
+  // Subsidiaries (To add Group or Holdings later, uncomment or copy a block below)
   const SUBSIDIARIES = [
     {
       id: "life",
       label: "Life",
       color: "#CE152D", // Official Red
+      entityName: "First Assurance Life Limited",
+      formerlyText: "(Formerly, Absa Life Assurance Kenya)",
+      disclaimer: "First Assurance Life Limited is regulated by the Insurance Regulatory Authority.",
+      defaultBranchId: "westlands",
       bannerFile: "banner-life.gif",
       bannerLink: "https://firstassurance.co.ke"
     },
@@ -296,77 +294,72 @@
       id: "general",
       label: "General",
       color: "#EC951A", // Official Orange/Amber
+      entityName: "First Assurance General Limited",
+      formerlyText: "(Formerly, A Member of Absa Family)",
+      disclaimer: "First Assurance General Limited is regulated by the Insurance Regulatory Authority.",
+      defaultBranchId: "head-office",
       bannerFile: "banner-general.gif",
       bannerLink: "https://firstassurance.co.ke"
-    },
-    {
+    }
+    /*
+    // UNCOMMENT & EDIT BELOW WHEN GROUP / HOLDINGS IS FINALIZED:
+    ,{
       id: "group",
-      label: "Group", // Change to "Holdings" later if finalized
+      label: "Group", // or "Holdings"
       color: "#696A6D", // Official Charcoal Grey
+      entityName: "First Assurance Group",
+      formerlyText: "",
+      disclaimer: "",
+      defaultBranchId: "head-office",
       bannerFile: "banner-group.gif",
       bannerLink: "https://firstassurance.co.ke"
     }
+    */
   ];
 
-  // Branch guide options (dropdown shows branch name; signature renders only address lines)
+  // Simplified Branch Locations (dropdown shows guide label; signature renders clean street lines)
   const BRANCHES = [
+    {
+      id: "westlands",
+      dropdownLabel: "Westlands — Principal Place (School Lane)",
+      lines: [
+        "Principal Place | 5th Floor | School Lane",
+        "Westlands | Nairobi | Kenya"
+      ]
+    },
     {
       id: "head-office",
       dropdownLabel: "Head Office — Lavington (Gitanga Rd)",
       lines: [
-        "First Assurance House, Clyde Gardens, Gitanga Road, Lavington",
-        "P.O. Box 30064 - 00100 Nairobi, Kenya",
-        "Tel: 254-020-2900000, (020)2692250/60/70/80, 3581135/88",
-        "Cell Phone: 0722444117, 0733605480",
-        "Fax: 254-020-(020) 2692290, 2900200",
-        "Email: hoinfo@firstassurance.co.ke",
-        "www.firstassurance.co.ke"
+        "First Assurance House, Clyde Gardens, Gitanga Road, Lavington"
       ]
     },
     {
       id: "town-office",
       dropdownLabel: "Town Office — Kaunda Street",
       lines: [
-        "Queensway House, Kaunda Street",
-        "Tel: 2219852/3/4/5, Cell: 0735 605480",
-        "Fax: (020) 2219861",
-        "Email: cbdinfo@firstassurance.co.ke",
-        "www.firstassurance.co.ke"
+        "Queensway House, Kaunda Street, Nairobi"
       ]
     },
     {
       id: "mombasa",
       dropdownLabel: "Mombasa Branch — Nyali Road",
       lines: [
-        "First Assurance House, Nyali Road, Off Malindi-Mombasa Road",
-        "P.O. Box 43559 Mombasa, Kenya",
-        "Tel: 041-4476494/4476700, (020) 2684011/12, Cell: 0734605491",
-        "Fax: 041-4470602, (020)2684021",
-        "Email: msainfo@firstassurance.co.ke",
-        "www.firstassurance.co.ke"
+        "First Assurance House, Nyali Road, Off Malindi-Mombasa Road, Mombasa"
       ]
     },
     {
       id: "kisumu",
       dropdownLabel: "Kisumu Branch — United Mall",
       lines: [
-        "First Assurance, United Mall, Ground floor",
-        "Kisumu-Kakamega Road",
-        "P.O. Box 186-40100 Kisumu, Kenya",
-        "Tel: (057) 2024102, (020) 2030576, 2082507, Fax: (057) 2024063",
-        "Email: ksminfo@firstassurance.co.ke",
-        "www.firstassurance.co.ke"
+        "United Mall, Ground Floor, Kisumu-Kakamega Road, Kisumu"
       ]
     },
     {
       id: "nakuru",
       dropdownLabel: "Nakuru Branch — Westside Mall",
       lines: [
-        "Westside Mall, 2nd floor above Nakumatt",
-        "P.O. Box 18002-20100 Nakuru, Kenya",
-        "Tel: +254 20 2343989/94, Fax: +254 20 24063",
-        "Email: nkrinfo@firstassurance.co.ke",
-        "www.firstassurance.co.ke"
+        "Westside Mall, 2nd Floor, Nakuru"
       ]
     }
   ];
@@ -377,9 +370,8 @@
   const elName = document.getElementById("fullName");
   const elTitle = document.getElementById("jobTitle");
   const elSub = document.getElementById("subsidiary");
-  const elDirect = document.getElementById("directLine");
-  const elExt = document.getElementById("ext");
   const elMobile = document.getElementById("mobile");
+  const elDirect = document.getElementById("directLine");
   const elEmail = document.getElementById("email");
   const elBranch = document.getElementById("branch");
   const elToggleLogo = document.getElementById("toggleLogo");
@@ -398,6 +390,15 @@
     opt.value = br.id;
     opt.textContent = br.dropdownLabel;
     elBranch.appendChild(opt);
+  });
+
+  // Automatically switch to the subsidiary's default branch when changing Life <-> General
+  elSub.addEventListener("change", () => {
+    const subObj = SUBSIDIARIES.find(s => s.id === elSub.value);
+    if (subObj && subObj.defaultBranchId) {
+      elBranch.value = subObj.defaultBranchId;
+    }
+    renderSignature();
   });
 
   function esc(str) {
@@ -421,50 +422,51 @@
     // Sync generator UI accent with active subsidiary colour
     document.documentElement.style.setProperty("--active-accent", subObj.color);
 
-    const direct = elDirect.value.trim();
-    const ext = elExt.value.trim();
     const mobile = elMobile.value.trim();
+    const direct = elDirect.value.trim();
     const email = elEmail.value.trim();
 
     const showLogo = elToggleLogo.checked;
     const showBanner = elToggleBanner.checked;
 
-    const smallTextStyle = "font-family: Arial, Helvetica, sans-serif; font-size: 9.5px; line-height: 13px; color: #333333; margin: 0; padding: 0;";
+    const bodyTextStyle = "font-family: Arial, Helvetica, sans-serif; font-size: 10.5px; line-height: 14px; color: #222222; margin: 0; padding: 0;";
 
-    // Personal contact rows (Arial Regular 7pt / 9.5px per brand guide)
-    let personalRows = "";
-    if (direct) {
-      const extText = ext ? ` Ext: ${esc(ext)}` : "";
-      personalRows += `<tr><td style="${smallTextStyle}">Direct Tel: ${esc(direct)}${extText}</td></tr>`;
-    }
-    if (mobile) {
-      personalRows += `<tr><td style="${smallTextStyle}">Mobile: ${esc(mobile)}</td></tr>`;
+    // Build inline M: phone | direct line + E: email rows
+    let contactRows = "";
+    const phoneParts = [];
+    if (mobile) phoneParts.push(esc(mobile));
+    if (direct) phoneParts.push(esc(direct));
+
+    if (phoneParts.length > 0) {
+      contactRows += `<tr><td style="${bodyTextStyle}">M: ${phoneParts.join(" | ")}</td></tr>`;
     }
     if (email) {
-      personalRows += `<tr><td style="${smallTextStyle}">Email: <a href="mailto:${esc(email)}" style="color: #333333; text-decoration: none;">${esc(email)}</a></td></tr>`;
+      contactRows += `<tr><td style="${bodyTextStyle}">E: <a href="mailto:${esc(email)}" style="color: #222222; text-decoration: none;">${esc(email)}</a></td></tr>`;
     }
 
-    // Branch address rows (Arial Regular 7pt / 9.5px per brand guide)
-    const branchRows = branchObj.lines.map(line => {
-      let formattedLine = esc(line);
-      if (line.toLowerCase().startsWith("email:")) {
-        const addr = line.split(":")[1].trim();
-        formattedLine = `Email: <a href="mailto:${esc(addr)}" style="color: #333333; text-decoration: none;">${esc(addr)}</a>`;
-      } else if (line.toLowerCase().startsWith("www.")) {
-        formattedLine = `<a href="https://${esc(line)}" style="color: #333333; text-decoration: none;">${esc(line)}</a>`;
-      }
-      return `<tr><td style="${smallTextStyle}">${formattedLine}</td></tr>`;
-    }).join("");
+    // Build Entity Name, (Formerly...) line, Branch lines, and coloured website URL
+    let companyBlockRows = `<tr><td style="${bodyTextStyle}">${esc(subObj.entityName)}</td></tr>`;
+
+    if (subObj.formerlyText) {
+      companyBlockRows += `<tr><td style="font-family: Arial, Helvetica, sans-serif; font-size: 10.5px; line-height: 14px; color: ${subObj.color}; margin: 0; padding: 0;">${esc(subObj.formerlyText)}</td></tr>`;
+    }
+
+    branchObj.lines.forEach(line => {
+      companyBlockRows += `<tr><td style="${bodyTextStyle}">${esc(line)}</td></tr>`;
+    });
+
+    companyBlockRows += `<tr><td style="font-family: Arial, Helvetica, sans-serif; font-size: 10.5px; line-height: 14px; margin: 0; padding: 0;"><a href="https://www.firstassurance.co.ke" target="_blank" style="color: ${subObj.color}; text-decoration: none;">www.firstassurance.co.ke</a></td></tr>`;
 
     // Logo block vs. No-Logo text block
     const identityBlock = showLogo
       ? `
+        ${spacerRow(8)}
         <tr>
-          <td style="font-family: Arial, Helvetica, sans-serif; font-size: 11px; line-height: 14px; font-weight: bold; color: ${subObj.color}; padding-top: 2px;">
+          <td style="font-family: Arial, Helvetica, sans-serif; font-size: 12px; line-height: 15px; font-weight: bold; color: ${subObj.color}; padding: 0;">
             ${esc(subObj.label)}
           </td>
         </tr>
-        ${spacerRow(12)}
+        ${spacerRow(10)}
         <tr>
           <td style="padding: 0; margin: 0;">
             <img src="${LOGO_URL}" alt="First Assurance" width="170" height="40" style="display: block; border: 0; width: 170px; height: 40px;" />
@@ -475,14 +477,14 @@
       : `
         ${spacerRow(10)}
         <tr>
-          <td style="font-family: Arial, Helvetica, sans-serif; font-size: 11px; line-height: 15px; color: #1f242b;">
+          <td style="font-family: Arial, Helvetica, sans-serif; font-size: 11.5px; line-height: 15px; color: #1f242b;">
             <span style="font-weight: bold;">First Assurance</span> - <span style="font-weight: bold; color: ${subObj.color};">${esc(subObj.label)}</span>
           </td>
         </tr>
         ${spacerRow(10)}
       `;
 
-    // Optional 460x60px promotional banner block
+    // Optional 460x60px promotional banner + IRA regulatory disclaimer
     const bannerUrl = `${BASE_ASSET_URL}/${subObj.bannerFile}`;
     const bannerBlock = showBanner
       ? `
@@ -497,23 +499,35 @@
       `
       : "";
 
-    const html = `
-      <table cellpadding="0" cellspacing="0" border="0" style="border-collapse: collapse; font-family: Arial, Helvetica, sans-serif; color: #1f242b;">
+    const disclaimerBlock = subObj.disclaimer
+      ? `
+        ${spacerRow(6)}
         <tr>
-          <td style="font-family: Arial, Helvetica, sans-serif; font-size: 11px; line-height: 15px; font-weight: bold; color: #1f242b; margin: 0; padding: 0;">
+          <td style="font-family: Arial, Helvetica, sans-serif; font-size: 8.5px; line-height: 12px; font-weight: bold; color: #111111; padding: 0;">
+            ${esc(subObj.disclaimer)}
+          </td>
+        </tr>
+      `
+      : "";
+
+    const html = `
+      <table cellpadding="0" cellspacing="0" border="0" style="border-collapse: collapse; font-family: Arial, Helvetica, sans-serif; color: #222222;">
+        <tr>
+          <td style="font-family: Arial, Helvetica, sans-serif; font-size: 12px; line-height: 15px; font-weight: bold; color: #111111; margin: 0; padding: 0;">
             ${name}
           </td>
         </tr>
         <tr>
-          <td style="font-family: Arial, Helvetica, sans-serif; font-size: 11px; line-height: 15px; font-weight: normal; color: #333333; margin: 0; padding: 0;">
+          <td style="font-family: Arial, Helvetica, sans-serif; font-size: 10.5px; line-height: 14px; font-weight: normal; color: #222222; margin: 0; padding: 0;">
             ${title}
           </td>
         </tr>
         ${identityBlock}
-        ${personalRows}
-        ${personalRows ? spacerRow(10) : ""}
-        ${branchRows}
+        ${contactRows}
+        ${contactRows ? spacerRow(10) : ""}
+        ${companyBlockRows}
         ${bannerBlock}
+        ${disclaimerBlock}
       </table>
     `;
 
@@ -521,7 +535,7 @@
   }
 
   // Bind live updates
-  [elName, elTitle, elSub, elDirect, elExt, elMobile, elEmail, elBranch, elToggleLogo, elToggleBanner].forEach(el => {
+  [elName, elTitle, elMobile, elDirect, elEmail, elBranch, elToggleLogo, elToggleBanner].forEach(el => {
     el.addEventListener("input", renderSignature);
     el.addEventListener("change", renderSignature);
   });
