@@ -1,0 +1,563 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>First Assurance — Email Signature Generator</title>
+  <style>
+    :root {
+      --brand-red: #CE152D;
+      --brand-amber: #EC951A;
+      --brand-grey: #696A6D;
+      --active-accent: #CE152D;
+      --fa-dark: #1f242b;
+      --fa-muted: #5a6270;
+      --fa-border: #dce1e7;
+      --fa-bg: #f4f6f9;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: Arial, Helvetica, sans-serif;
+      background: var(--fa-bg);
+      color: var(--fa-dark);
+      line-height: 1.45;
+    }
+    header {
+      background: #ffffff;
+      border-bottom: 4px solid var(--active-accent);
+      padding: 18px 32px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 12px;
+      transition: border-color 0.2s ease;
+    }
+    header h1 {
+      margin: 0;
+      font-size: 18px;
+      color: var(--fa-dark);
+    }
+    header span {
+      font-size: 13px;
+      color: var(--fa-muted);
+    }
+    .container {
+      max-width: 1180px;
+      margin: 28px auto;
+      padding: 0 20px;
+      display: grid;
+      grid-template-columns: 420px 1fr;
+      gap: 24px;
+      align-items: start;
+    }
+    @media (max-width: 920px) {
+      .container { grid-template-columns: 1fr; }
+    }
+    .card {
+      background: #ffffff;
+      border: 1px solid var(--fa-border);
+      border-radius: 8px;
+      padding: 22px;
+      box-shadow: 0 2px 6px rgba(0,0,0,0.03);
+    }
+    .card h2 {
+      margin: 0 0 16px 0;
+      font-size: 14px;
+      text-transform: uppercase;
+      letter-spacing: 0.4px;
+      color: var(--active-accent);
+      border-bottom: 1px solid var(--fa-border);
+      padding-bottom: 10px;
+      transition: color 0.2s ease;
+    }
+    .form-group { margin-bottom: 13px; }
+    label {
+      display: block;
+      font-size: 12px;
+      font-weight: bold;
+      margin-bottom: 4px;
+      color: #333;
+    }
+    input[type="text"],
+    input[type="email"],
+    select {
+      width: 100%;
+      padding: 9px 11px;
+      border: 1px solid #cbd2d9;
+      border-radius: 5px;
+      font-size: 13px;
+      font-family: Arial, Helvetica, sans-serif;
+    }
+    input:focus, select:focus {
+      outline: none;
+      border-color: var(--active-accent);
+    }
+    .row-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+    .toggle-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 9px 12px;
+      background: #f8f9fb;
+      border: 1px solid var(--fa-border);
+      border-radius: 5px;
+      margin-bottom: 10px;
+      font-size: 13px;
+    }
+    .toggle-row input[type="checkbox"] {
+      width: 17px;
+      height: 17px;
+      accent-color: var(--active-accent);
+      cursor: pointer;
+    }
+    .preview-pane {
+      background: #ffffff;
+      border: 1px solid #d0d7de;
+      border-radius: 6px;
+      padding: 24px;
+      overflow-x: auto;
+      min-height: 280px;
+    }
+    .email-chrome {
+      border-bottom: 1px solid #eceff3;
+      padding-bottom: 12px;
+      margin-bottom: 18px;
+      font-size: 12px;
+      color: #6b7280;
+    }
+    .btn-primary {
+      width: 100%;
+      background: var(--active-accent);
+      color: #ffffff;
+      border: none;
+      border-radius: 6px;
+      padding: 13px 18px;
+      font-size: 14px;
+      font-weight: bold;
+      cursor: pointer;
+      margin-top: 16px;
+      transition: background 0.2s ease, opacity 0.15s ease;
+    }
+    .btn-primary:hover { opacity: 0.9; }
+    .status-msg {
+      margin-top: 10px;
+      padding: 10px 12px;
+      border-radius: 5px;
+      font-size: 13px;
+      display: none;
+      text-align: center;
+      font-weight: bold;
+    }
+    .status-success {
+      display: block;
+      background: #e7f6ec;
+      color: #156936;
+      border: 1px solid #b7e4c7;
+    }
+    .instructions {
+      margin-top: 18px;
+      background: #f8f9fb;
+      border-left: 3px solid var(--active-accent);
+      padding: 12px 14px;
+      font-size: 12px;
+      color: #444;
+      transition: border-color 0.2s ease;
+    }
+    .instructions ol {
+      margin: 6px 0 0 18px;
+      padding: 0;
+    }
+    .instructions li { margin-bottom: 4px; }
+  </style>
+</head>
+<body>
+
+<header>
+  <h1>First Assurance — Email Signature Generator</h1>
+  <span>Official Brand Guideline Layout (M365 / Outlook)</span>
+</header>
+
+<div class="container">
+  <!-- LEFT: INPUT FORM -->
+  <div class="card">
+    <h2>1. Enter Your Details</h2>
+
+    <div class="form-group">
+      <label for="fullName">Full Name *</label>
+      <input type="text" id="fullName" value="Anonymus O. Tieno" placeholder="e.g. Jane W. Mwangi" />
+    </div>
+
+    <div class="form-group">
+      <label for="jobTitle">Job Title *</label>
+      <input type="text" id="jobTitle" value="Marketing Manager" placeholder="e.g. Senior Underwriter" />
+    </div>
+
+    <div class="form-group">
+      <label for="subsidiary">Subsidiary / Entity *</label>
+      <select id="subsidiary"></select>
+    </div>
+
+    <div class="row-2">
+      <div class="form-group">
+        <label for="directLine">Direct Line (Optional)</label>
+        <input type="text" id="directLine" value="+254-020-2900000" placeholder="+254-020-2900000" />
+      </div>
+      <div class="form-group">
+        <label for="ext">Ext (Optional)</label>
+        <input type="text" id="ext" value="1400" placeholder="e.g. 1400" />
+      </div>
+    </div>
+
+    <div class="row-2">
+      <div class="form-group">
+        <label for="mobile">Personal Mobile (Optional)</label>
+        <input type="text" id="mobile" value="+254 (722) 000 000" placeholder="+254 (722) 000 000" />
+      </div>
+      <div class="form-group">
+        <label for="email">Work Email *</label>
+        <input type="email" id="email" value="anonymus@firstassurance.co.ke" placeholder="name@firstassurance.co.ke" />
+      </div>
+    </div>
+
+    <div class="form-group">
+      <label for="branch">Office Location *</label>
+      <select id="branch"></select>
+    </div>
+
+    <h2 style="margin-top: 20px;">2. Layout Options</h2>
+
+    <div class="toggle-row">
+      <span>Include First Assurance Logo</span>
+      <input type="checkbox" id="toggleLogo" checked />
+    </div>
+
+    <div class="toggle-row">
+      <span>Include Promotional Banner (460 &times; 60 px)</span>
+      <input type="checkbox" id="toggleBanner" checked />
+    </div>
+  </div>
+
+  <!-- RIGHT: LIVE PREVIEW & COPY -->
+  <div class="card">
+    <h2>3. Live Signature Preview</h2>
+
+    <div class="preview-pane">
+      <div class="email-chrome">
+        <div><strong>To:</strong> recipient@example.com</div>
+        <div><strong>Subject:</strong> Corporate Communication</div>
+        <div style="margin-top: 10px; color: #333;">Dear Recipient,<br><br>Kind regards,</div>
+      </div>
+
+      <!-- RENDERED SIGNATURE TARGET -->
+      <div id="signatureOutput"></div>
+    </div>
+
+    <button type="button" class="btn-primary" id="copyBtn">Copy Signature to Clipboard</button>
+    <div id="statusMsg" class="status-msg"></div>
+
+    <div class="instructions">
+      <strong>How to paste into Outlook (Microsoft 365):</strong>
+      <ol>
+        <li>Click <strong>Copy Signature to Clipboard</strong> above.</li>
+        <li><strong>Outlook Web / New Outlook:</strong> Go to <em>Settings (gear icon) &rarr; Accounts &rarr; Signatures</em>, paste (<strong>Ctrl+V</strong>), and click <strong>Save</strong>.</li>
+        <li><strong>Classic Outlook Desktop:</strong> Go to <em>File &rarr; Options &rarr; Mail &rarr; Signatures</em>, paste (<strong>Ctrl+V</strong>), and if prompted choose <em>Keep Source Formatting</em>.</li>
+      </ol>
+    </div>
+  </div>
+</div>
+
+<script>
+  /**
+   * ============================================================================
+   * CENTRAL CONFIGURATION — EDIT THIS SECTION TO UPDATE BANNERS OR SUBSIDIARIES
+   * ============================================================================
+   */
+  const BASE_ASSET_URL = "https://samwagura.github.io/fa-email-signature/assets";
+
+  // High-res PNG logo exported at 2x or 3x (e.g., 510x120 px) displayed at 170x40 px
+  const LOGO_URL = `${BASE_ASSET_URL}/first-assurance-logo.png`;
+
+  // Subsidiary mapping using official First Assurance Primary Colours
+  const SUBSIDIARIES = [
+    {
+      id: "life",
+      label: "Life",
+      color: "#CE152D", // Official Red
+      bannerFile: "banner-life.gif",
+      bannerLink: "https://firstassurance.co.ke"
+    },
+    {
+      id: "general",
+      label: "General",
+      color: "#EC951A", // Official Orange/Amber
+      bannerFile: "banner-general.gif",
+      bannerLink: "https://firstassurance.co.ke"
+    },
+    {
+      id: "group",
+      label: "Group", // Change to "Holdings" later if finalized
+      color: "#696A6D", // Official Charcoal Grey
+      bannerFile: "banner-group.gif",
+      bannerLink: "https://firstassurance.co.ke"
+    }
+  ];
+
+  // Branch guide options (dropdown shows branch name; signature renders only address lines)
+  const BRANCHES = [
+    {
+      id: "head-office",
+      dropdownLabel: "Head Office — Lavington (Gitanga Rd)",
+      lines: [
+        "First Assurance House, Clyde Gardens, Gitanga Road, Lavington",
+        "P.O. Box 30064 - 00100 Nairobi, Kenya",
+        "Tel: 254-020-2900000, (020)2692250/60/70/80, 3581135/88",
+        "Cell Phone: 0722444117, 0733605480",
+        "Fax: 254-020-(020) 2692290, 2900200",
+        "Email: hoinfo@firstassurance.co.ke",
+        "www.firstassurance.co.ke"
+      ]
+    },
+    {
+      id: "town-office",
+      dropdownLabel: "Town Office — Kaunda Street",
+      lines: [
+        "Queensway House, Kaunda Street",
+        "Tel: 2219852/3/4/5, Cell: 0735 605480",
+        "Fax: (020) 2219861",
+        "Email: cbdinfo@firstassurance.co.ke",
+        "www.firstassurance.co.ke"
+      ]
+    },
+    {
+      id: "mombasa",
+      dropdownLabel: "Mombasa Branch — Nyali Road",
+      lines: [
+        "First Assurance House, Nyali Road, Off Malindi-Mombasa Road",
+        "P.O. Box 43559 Mombasa, Kenya",
+        "Tel: 041-4476494/4476700, (020) 2684011/12, Cell: 0734605491",
+        "Fax: 041-4470602, (020)2684021",
+        "Email: msainfo@firstassurance.co.ke",
+        "www.firstassurance.co.ke"
+      ]
+    },
+    {
+      id: "kisumu",
+      dropdownLabel: "Kisumu Branch — United Mall",
+      lines: [
+        "First Assurance, United Mall, Ground floor",
+        "Kisumu-Kakamega Road",
+        "P.O. Box 186-40100 Kisumu, Kenya",
+        "Tel: (057) 2024102, (020) 2030576, 2082507, Fax: (057) 2024063",
+        "Email: ksminfo@firstassurance.co.ke",
+        "www.firstassurance.co.ke"
+      ]
+    },
+    {
+      id: "nakuru",
+      dropdownLabel: "Nakuru Branch — Westside Mall",
+      lines: [
+        "Westside Mall, 2nd floor above Nakumatt",
+        "P.O. Box 18002-20100 Nakuru, Kenya",
+        "Tel: +254 20 2343989/94, Fax: +254 20 24063",
+        "Email: nkrinfo@firstassurance.co.ke",
+        "www.firstassurance.co.ke"
+      ]
+    }
+  ];
+
+  // ============================================================================
+  // UI INITIALIZATION & HTML SIGNATURE BUILDER
+  // ============================================================================
+  const elName = document.getElementById("fullName");
+  const elTitle = document.getElementById("jobTitle");
+  const elSub = document.getElementById("subsidiary");
+  const elDirect = document.getElementById("directLine");
+  const elExt = document.getElementById("ext");
+  const elMobile = document.getElementById("mobile");
+  const elEmail = document.getElementById("email");
+  const elBranch = document.getElementById("branch");
+  const elToggleLogo = document.getElementById("toggleLogo");
+  const elToggleBanner = document.getElementById("toggleBanner");
+  const elOutput = document.getElementById("signatureOutput");
+
+  SUBSIDIARIES.forEach(sub => {
+    const opt = document.createElement("option");
+    opt.value = sub.id;
+    opt.textContent = `First Assurance - ${sub.label}`;
+    elSub.appendChild(opt);
+  });
+
+  BRANCHES.forEach(br => {
+    const opt = document.createElement("option");
+    opt.value = br.id;
+    opt.textContent = br.dropdownLabel;
+    elBranch.appendChild(opt);
+  });
+
+  function esc(str) {
+    return String(str)
+      .replace(/&/g, "&amp;")
+      .replace(/</g, "&lt;")
+      .replace(/>/g, "&gt;")
+      .replace(/"/g, "&quot;");
+  }
+
+  function spacerRow(px) {
+    return `<tr><td style="height:${px}px; line-height:${px}px; font-size:${px}px; mso-line-height-rule:exactly;">&nbsp;</td></tr>`;
+  }
+
+  function renderSignature() {
+    const name = esc(elName.value.trim() || "Full Name");
+    const title = esc(elTitle.value.trim() || "Job Title");
+    const subObj = SUBSIDIARIES.find(s => s.id === elSub.value) || SUBSIDIARIES[0];
+    const branchObj = BRANCHES.find(b => b.id === elBranch.value) || BRANCHES[0];
+
+    // Sync generator UI accent with active subsidiary colour
+    document.documentElement.style.setProperty("--active-accent", subObj.color);
+
+    const direct = elDirect.value.trim();
+    const ext = elExt.value.trim();
+    const mobile = elMobile.value.trim();
+    const email = elEmail.value.trim();
+
+    const showLogo = elToggleLogo.checked;
+    const showBanner = elToggleBanner.checked;
+
+    const smallTextStyle = "font-family: Arial, Helvetica, sans-serif; font-size: 9.5px; line-height: 13px; color: #333333; margin: 0; padding: 0;";
+
+    // Personal contact rows (Arial Regular 7pt / 9.5px per brand guide)
+    let personalRows = "";
+    if (direct) {
+      const extText = ext ? ` Ext: ${esc(ext)}` : "";
+      personalRows += `<tr><td style="${smallTextStyle}">Direct Tel: ${esc(direct)}${extText}</td></tr>`;
+    }
+    if (mobile) {
+      personalRows += `<tr><td style="${smallTextStyle}">Mobile: ${esc(mobile)}</td></tr>`;
+    }
+    if (email) {
+      personalRows += `<tr><td style="${smallTextStyle}">Email: <a href="mailto:${esc(email)}" style="color: #333333; text-decoration: none;">${esc(email)}</a></td></tr>`;
+    }
+
+    // Branch address rows (Arial Regular 7pt / 9.5px per brand guide)
+    const branchRows = branchObj.lines.map(line => {
+      let formattedLine = esc(line);
+      if (line.toLowerCase().startsWith("email:")) {
+        const addr = line.split(":")[1].trim();
+        formattedLine = `Email: <a href="mailto:${esc(addr)}" style="color: #333333; text-decoration: none;">${esc(addr)}</a>`;
+      } else if (line.toLowerCase().startsWith("www.")) {
+        formattedLine = `<a href="https://${esc(line)}" style="color: #333333; text-decoration: none;">${esc(line)}</a>`;
+      }
+      return `<tr><td style="${smallTextStyle}">${formattedLine}</td></tr>`;
+    }).join("");
+
+    // Logo block vs. No-Logo text block
+    const identityBlock = showLogo
+      ? `
+        <tr>
+          <td style="font-family: Arial, Helvetica, sans-serif; font-size: 11px; line-height: 14px; font-weight: bold; color: ${subObj.color}; padding-top: 2px;">
+            ${esc(subObj.label)}
+          </td>
+        </tr>
+        ${spacerRow(12)}
+        <tr>
+          <td style="padding: 0; margin: 0;">
+            <img src="${LOGO_URL}" alt="First Assurance" width="170" height="40" style="display: block; border: 0; width: 170px; height: 40px;" />
+          </td>
+        </tr>
+        ${spacerRow(12)}
+      `
+      : `
+        ${spacerRow(10)}
+        <tr>
+          <td style="font-family: Arial, Helvetica, sans-serif; font-size: 11px; line-height: 15px; color: #1f242b;">
+            <span style="font-weight: bold;">First Assurance</span> - <span style="font-weight: bold; color: ${subObj.color};">${esc(subObj.label)}</span>
+          </td>
+        </tr>
+        ${spacerRow(10)}
+      `;
+
+    // Optional 460x60px promotional banner block
+    const bannerUrl = `${BASE_ASSET_URL}/${subObj.bannerFile}`;
+    const bannerBlock = showBanner
+      ? `
+        ${spacerRow(14)}
+        <tr>
+          <td style="padding: 0; margin: 0;">
+            <a href="${esc(subObj.bannerLink)}" target="_blank" style="text-decoration: none; border: 0; display: inline-block;">
+              <img src="${bannerUrl}" alt="First Assurance ${esc(subObj.label)}" width="460" height="60" style="display: block; border: 0; width: 460px; height: 60px;" />
+            </a>
+          </td>
+        </tr>
+      `
+      : "";
+
+    const html = `
+      <table cellpadding="0" cellspacing="0" border="0" style="border-collapse: collapse; font-family: Arial, Helvetica, sans-serif; color: #1f242b;">
+        <tr>
+          <td style="font-family: Arial, Helvetica, sans-serif; font-size: 11px; line-height: 15px; font-weight: bold; color: #1f242b; margin: 0; padding: 0;">
+            ${name}
+          </td>
+        </tr>
+        <tr>
+          <td style="font-family: Arial, Helvetica, sans-serif; font-size: 11px; line-height: 15px; font-weight: normal; color: #333333; margin: 0; padding: 0;">
+            ${title}
+          </td>
+        </tr>
+        ${identityBlock}
+        ${personalRows}
+        ${personalRows ? spacerRow(10) : ""}
+        ${branchRows}
+        ${bannerBlock}
+      </table>
+    `;
+
+    elOutput.innerHTML = html;
+  }
+
+  // Bind live updates
+  [elName, elTitle, elSub, elDirect, elExt, elMobile, elEmail, elBranch, elToggleLogo, elToggleBanner].forEach(el => {
+    el.addEventListener("input", renderSignature);
+    el.addEventListener("change", renderSignature);
+  });
+
+  // Rich-text HTML Clipboard Copy
+  document.getElementById("copyBtn").addEventListener("click", async () => {
+    const htmlContent = elOutput.innerHTML;
+    const plainText = elOutput.innerText;
+    const status = document.getElementById("statusMsg");
+
+    try {
+      const htmlBlob = new Blob([htmlContent], { type: "text/html" });
+      const textBlob = new Blob([plainText], { type: "text/plain" });
+      await navigator.clipboard.write([
+        new ClipboardItem({
+          "text/html": htmlBlob,
+          "text/plain": textBlob
+        })
+      ]);
+      status.textContent = "Signature copied! Paste it directly into Outlook Signatures.";
+      status.className = "status-msg status-success";
+    } catch (err) {
+      const range = document.createRange();
+      range.selectNodeContents(elOutput);
+      const sel = window.getSelection();
+      sel.removeAllRanges();
+      sel.addRange(range);
+      document.execCommand("copy");
+      sel.removeAllRanges();
+      status.textContent = "Signature copied! Paste it directly into Outlook Signatures.";
+      status.className = "status-msg status-success";
+    }
+  });
+
+  renderSignature();
+</script>
+
+</body>
+</html>
