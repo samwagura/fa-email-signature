@@ -234,10 +234,10 @@
       <select id="branch"></select>
     </div>
 
-    <!-- PRE-LAUNCH: Hidden until official logo launch. Remove style="display: none;" below to reveal -->
+    <!-- PRE-LAUNCH: Hidden & OFF until launch day. Remove style="display: none;" and add checked to #toggleLogo at launch -->
     <div id="layoutOptionsSection" style="display: none;">
       <h2 style="margin-top: 20px;">2. Layout Options</h2>
-      <div class="toggle-row" id="logoToggleContainer">
+      <div class="toggle-row">
         <span>Include First Assurance Logo</span>
         <input type="checkbox" id="toggleLogo" />
       </div>
@@ -276,11 +276,14 @@
 <script>
   /**
    * ============================================================================
-   * CENTRAL CONFIGURATION — NETLIFY ASSET HOSTING & SAMPLE PROFILES
+   * CENTRAL CONFIGURATION — CLOUDFLARE PAGES ASSETS, SAMPLES & GOOGLE SHEET LOGGING
    * ============================================================================
    */
-  const BASE_ASSET_URL = "https://fa-email-signature.netlify.app/assets";
+  const BASE_ASSET_URL = "https://pages.dev";
   const LOGO_URL = `${BASE_ASSET_URL}/first-assurance-logo.png`;
+
+  // Connected to your Google Apps Script Web App URL:
+  const TRACKING_WEBHOOK_URL = "https://google.com";
 
   const SUBSIDIARIES = [
     {
@@ -292,7 +295,7 @@
       defaultBranch: "westlands",
       color: "#CE152D",
       bannerFile: "banner-life.gif",
-      bannerLink: "https://www.firstassurance.co.ke",
+      bannerLink: "https://firstassurance.co.ke",
       sampleProfile: {
         fullName: "Elseba Marenya",
         jobTitle: "Sustainability Manager",
@@ -310,7 +313,7 @@
       defaultBranch: "head-office",
       color: "#EC951A",
       bannerFile: "banner-general.gif",
-      bannerLink: "https://www.firstassurance.co.ke",
+      bannerLink: "https://firstassurance.co.ke",
       sampleProfile: {
         fullName: "Emily Gachaiya",
         jobTitle: "Head of Human Capital",
@@ -328,325 +331,271 @@
       formerlyText: "",
       disclaimerText: "",
       defaultBranch: "head-office",
-      color: "#696A6D",
-      bannerFile: "banner-group.gif",
-      bannerLink: "https://www.firstassurance.co.ke",
-      sampleProfile: {
-        fullName: "Jane Doe",
-        jobTitle: "Group Head of Strategy",
-        officeLine: "+254 709 008 000 | +254 20 400 8000",
-        mobileLine: "",
-        email: "Jane.Doe@firstassurance.co.ke"
-      }
-    }
-    */
-  ];
+color: "#696A6D",
+bannerFile: "banner-group.gif",
+bannerLink: "firstassurance.co.ke",
+sampleProfile: {
+fullName: "Jane Doe",
+jobTitle: "Group Head of Strategy",
+officeLine: "+254 709 008 000 | +254 20 400 8000",
+mobileLine: "",
+email: "Jane.Doe@firstassurance.co.ke"
+}
+}
+*/
+];
+const BRANCHES = [
+{
+id: "westlands",
+dropdownLabel: "Westlands — Principal Place (School Lane)",
+lines: [
+"Principal Place | 5th Floor | School Lane",
+"Westlands | Nairobi | Kenya"
+]
+},
+{
+id: "head-office",
+dropdownLabel: "Head Office — Lavington (Gitanga Rd)",
+lines: [
+"First Assurance House, Clyde Gardens, Gitanga Road, Lavington",
+"Nairobi | Kenya"
+]
+},
+{
+id: "town-office",
+dropdownLabel: "Town Office — Kaunda Street",
+lines: [
+"Queensway House, Kaunda Street",
+"Nairobi | Kenya"
+]
+},
+{
+id: "mombasa",
+dropdownLabel: "Mombasa Branch — Nyali Road",
+lines: [
+"First Assurance House, Nyali Road, Off Malindi-Mombasa Road",
+"Mombasa | Kenya"
+]
+},
+{
+id: "kisumu",
+dropdownLabel: "Kisumu Branch — United Mall",
+lines: [
+"United Mall, Ground Floor, Kisumu-Kakamega Road",
+"Kisumu | Kenya"
+]
+},
+{
+id: "nakuru",
+dropdownLabel: "Nakuru Branch — Westside Mall",
+lines: [
+"Westside Mall, 2nd Floor",
+"Nakuru | Kenya"
+]
+}
+];
+// ============================================================================
+// UI INITIALIZATION & HTML SIGNATURE BUILDER
+// ============================================================================
+const elName = document.getElementById("fullName");
+const elTitle = document.getElementById("jobTitle");
+const elSub = document.getElementById("subsidiary");
+const elOffice = document.getElementById("officeLine");
+const elMobile = document.getElementById("mobileLine");
+const elEmail = document.getElementById("email");
+const elBranch = document.getElementById("branch");
+const elToggleLogo = document.getElementById("toggleLogo");
+const elOutput = document.getElementById("signatureOutput");
+SUBSIDIARIES.forEach(sub => {
+const opt = document.createElement("option");
+opt.value = sub.id;
+opt.textContent = First Assurance - ${sub.label};
+elSub.appendChild(opt);
+});
+BRANCHES.forEach(br => {
+const opt = document.createElement("option");
+opt.value = br.id;
+opt.textContent = br.dropdownLabel;
+elBranch.appendChild(opt);
+});
+function applySampleProfile(subObj, overwriteFields = false) {
+if (!subObj) return;
+if (subObj.defaultBranch) {
+elBranch.value = subObj.defaultBranch;
+}
+if (overwriteFields && subObj.sampleProfile) {
+elName.value = subObj.sampleProfile.fullName;
+elTitle.value = subObj.sampleProfile.jobTitle;
+elOffice.value = subObj.sampleProfile.officeLine;
+elMobile.value = subObj.sampleProfile.mobileLine;
+elEmail.value = subObj.sampleProfile.email;
+}
+}
+// Check URL query parameter (?sub=general or ?sub=life) on initial load
+const urlParams = new URLSearchParams(window.location.search);
+const requestedSubId = (urlParams.get("sub") || "life").toLowerCase();
+const initialSub = SUBSIDIARIES.find(s => s.id === requestedSubId) || SUBSIDIARIES[0];
+elSub.value = initialSub.id;
+applySampleProfile(initialSub, true);
+// When user switches subsidiary manually: update branch, and swap sample only if still using a default sample
+elSub.addEventListener("change", () => {
+const subObj = SUBSIDIARIES.find(s => s.id === elSub.value);
+const isDefaultSample = SUBSIDIARIES.some(s => s.sampleProfile && s.sampleProfile.fullName === elName.value.trim());
+applySampleProfile(subObj, isDefaultSample);
+renderSignature();
+});
+function esc(str) {
+return String(str)
+.replace(/&/g, "&")
+.replace(/</g, "<")
+.replace(/>/g, ">")
+.replace(/"/g, """);
+}
+function spacerRow(px) {
+return <tr><td style="height:${px}px; line-height:${px}px; font-size:${px}px; mso-line-height-rule:exactly;">&nbsp;</td></tr>;
+}
+function renderSignature() {
+const name = esc(elName.value.trim() || "Full Name");
+const title = esc(elTitle.value.trim() || "Job Title");
+const subObj = SUBSIDIARIES.find(s => s.id === elSub.value) || SUBSIDIARIES[0];
+const branchObj = BRANCHES.find(b => b.id === elBranch.value) || BRANCHES[0];
+document.documentElement.style.setProperty("--active-accent", subObj.color);
+const office = elOffice.value.trim();
+const mobile = elMobile.value.trim();
+const email = elEmail.value.trim();
+const showLogo = elToggleLogo.checked;
+const textStyle = "font-family: Arial, Helvetica, sans-serif; font-size: 10px; line-height: 14px; color: #222222; margin: 0; padding: 0;";
+// Identity block: Logo ON vs Pre-Launch Text-Only
+const identityBlock = showLogo
+? `
+${spacerRow(8)}
+${esc(subObj.label)}
+${spacerRow(10)}
+${spacerRow(10)}
+:
+${spacerRow(8)}
+• ${esc(subObj.label)}
+${spacerRow(8)}
+`;
+// Inline O: (mandatory) and M: (optional) phone line
+let phoneParts = [];
+if (office) phoneParts.push(O: ${esc(office)});
+if (mobile) phoneParts.push(M: ${esc(mobile)});
+const phoneRow = phoneParts.length > 0
+? <tr><td style="${textStyle}">${phoneParts.join(" | ")}</td></tr>
+: "";
+const emailRow = email
+? <tr><td style="${textStyle}">E: <a href="mailto:${esc(email)}" style="color: #222222; text-decoration: none;">${esc(email)}</a></td></tr>
+: "";
+const formerlyRow = subObj.formerlyText
+? <tr><td style="font-family: Arial, Helvetica, sans-serif; font-size: 10px; line-height: 14px; color: ${subObj.color};">${esc(subObj.formerlyText)}</td></tr>
+: "";
+const branchRows = branchObj.lines.map(line =>
+<tr><td style="${textStyle}">${esc(line)}</td></tr>
+).join("");
+const bannerUrl = ${BASE_ASSET_URL}/${subObj.bannerFile};
+const disclaimerRow = subObj.disclaimerText
+? `
+${spacerRow(6)}
+${esc(subObj.disclaimerText)}
+`
+: "";
+const html = `
+\(identityBlock\){phoneRow}
+\(emailRow\){(phoneRow || emailRow) ? spacerRow(8) : ""}
+\(formerlyRow\){branchRows}
+${spacerRow(12)}
+${disclaimerRow}
 
-  const BRANCHES = [
-    {
-      id: "westlands",
-      dropdownLabel: "Westlands — Principal Place (School Lane)",
-      lines: [
-        "Principal Place | 5th Floor | School Lane",
-        "Westlands | Nairobi | Kenya"
-      ]
-    },
-    {
-      id: "head-office",
-      dropdownLabel: "Head Office — Lavington (Gitanga Rd)",
-      lines: [
-        "First Assurance House, Clyde Gardens, Gitanga Road, Lavington",
-        "Nairobi | Kenya"
-      ]
-    },
-    {
-      id: "town-office",
-      dropdownLabel: "Town Office — Kaunda Street",
-      lines: [
-        "Queensway House, Kaunda Street",
-        "Nairobi | Kenya"
-      ]
-    },
-    {
-      id: "mombasa",
-      dropdownLabel: "Mombasa Branch — Nyali Road",
-      lines: [
-        "First Assurance House, Nyali Road, Off Malindi-Mombasa Road",
-        "Mombasa | Kenya"
-      ]
-    },
-    {
-      id: "kisumu",
-      dropdownLabel: "Kisumu Branch — United Mall",
-      lines: [
-        "United Mall, Ground Floor, Kisumu-Kakamega Road",
-        "Kisumu | Kenya"
-      ]
-    },
-    {
-      id: "nakuru",
-      dropdownLabel: "Nakuru Branch — Westside Mall",
-      lines: [
-        "Westside Mall, 2nd Floor",
-        "Nakuru | Kenya"
-      ]
-    }
-  ];
+${name}
+${title}
+${esc(subObj.entityName)}
 
-  // ============================================================================
-  // UI INITIALIZATION & HTML SIGNATURE BUILDER
-  // ============================================================================
-  const elName = document.getElementById("fullName");
-  const elTitle = document.getElementById("jobTitle");
-  const elSub = document.getElementById("subsidiary");
-  const elOffice = document.getElementById("officeLine");
-  const elMobile = document.getElementById("mobileLine");
-  const elEmail = document.getElementById("email");
-  const elBranch = document.getElementById("branch");
-  const elToggleLogo = document.getElementById("toggleLogo");
-  const elOutput = document.getElementById("signatureOutput");
-
-  SUBSIDIARIES.forEach(sub => {
-    const opt = document.createElement("option");
-    opt.value = sub.id;
-    opt.textContent = `First Assurance - ${sub.label}`;
-    elSub.appendChild(opt);
-  });
-
-  BRANCHES.forEach(br => {
-    const opt = document.createElement("option");
-    opt.value = br.id;
-    opt.textContent = br.dropdownLabel;
-    elBranch.appendChild(opt);
-  });
-
-  function applySampleProfile(subObj, overwriteFields = false) {
-    if (!subObj) return;
-    if (subObj.defaultBranch) {
-      elBranch.value = subObj.defaultBranch;
-    }
-    if (overwriteFields && subObj.sampleProfile) {
-      elName.value = subObj.sampleProfile.fullName;
-      elTitle.value = subObj.sampleProfile.jobTitle;
-      elOffice.value = subObj.sampleProfile.officeLine;
-      elMobile.value = subObj.sampleProfile.mobileLine;
-      elEmail.value = subObj.sampleProfile.email;
-    }
-  }
-
-  // Check URL query parameter (?sub=general, ?entity=general, ?sub=life, etc.) on initial load
-  const urlParams = new URLSearchParams(window.location.search);
-  const requestedSubId = (urlParams.get("sub") || urlParams.get("entity") || "life").toLowerCase().trim();
-  const initialSub = SUBSIDIARIES.find(s => s.id === requestedSubId) || SUBSIDIARIES[0];
-  elSub.value = initialSub.id;
-  applySampleProfile(initialSub, true);
-
-  // When user switches subsidiary manually: update branch, and swap sample only if still using a default sample
-  elSub.addEventListener("change", () => {
-    const subObj = SUBSIDIARIES.find(s => s.id === elSub.value);
-    const isDefaultSample = SUBSIDIARIES.some(s => s.sampleProfile && s.sampleProfile.fullName === elName.value.trim());
-    applySampleProfile(subObj, isDefaultSample);
-    renderSignature();
-  });
-
-  function esc(str) {
-    return String(str)
-      .replace(/&/g, "&amp;")
-      .replace(/</g, "&lt;")
-      .replace(/>/g, "&gt;")
-      .replace(/"/g, "&quot;");
-  }
-
-  function spacerRow(px) {
-    return `<tr><td style="height:${px}px; line-height:${px}px; font-size:${px}px; mso-line-height-rule:exactly;">&nbsp;</td></tr>`;
-  }
-
-  function renderSignature() {
-    const name = esc(elName.value.trim() || "Full Name");
-    const title = esc(elTitle.value.trim() || "Job Title");
-    const subObj = SUBSIDIARIES.find(s => s.id === elSub.value) || SUBSIDIARIES[0];
-    const branchObj = BRANCHES.find(b => b.id === elBranch.value) || BRANCHES[0];
-
-    document.documentElement.style.setProperty("--active-accent", subObj.color);
-
-    const office = elOffice.value.trim();
-    const mobile = elMobile.value.trim();
-    const email = elEmail.value.trim();
-    const showLogo = elToggleLogo ? elToggleLogo.checked : false;
-
-    const textStyle = "font-family: Arial, Helvetica, sans-serif; font-size: 10px; line-height: 14px; color: #222222; margin: 0; padding: 0;";
-
-    // Identity block: Logo vs Pre-Launch Text-Only
-    const identityBlock = showLogo
-      ? `
-        ${spacerRow(8)}
-        <tr>
-          <td style="font-family: Arial, Helvetica, sans-serif; font-size: 11px; line-height: 14px; font-weight: bold; color: ${subObj.color};">
-            ${esc(subObj.label)}
-          </td>
-        </tr>
-        ${spacerRow(10)}
-        <tr>
-          <td style="line-height: 0; font-size: 0;">
-            <img src="${LOGO_URL}" alt="First Assurance" width="170" height="40" style="display: block; border: 0; width: 170px; height: 40px;" />
-          </td>
-        </tr>
-        ${spacerRow(10)}
-      `
-      : `
-        ${spacerRow(8)}
-        <tr>
-          <td style="font-family: Arial, Helvetica, sans-serif; font-size: 11px; line-height: 14px; color: #222222;">
-            <strong style="font-weight: bold;">First Assurance</strong> - <span style="font-weight: bold; color: ${subObj.color};">${esc(subObj.label)}</span>
-          </td>
-        </tr>
-        ${spacerRow(8)}
-      `;
-
-    // Inline O: (mandatory) and M: (optional) phone line
-    let phoneParts = [];
-    if (office) phoneParts.push(`O: ${esc(office)}`);
-    if (mobile) phoneParts.push(`M: ${esc(mobile)}`);
-
-    const phoneRow = phoneParts.length > 0
-      ? `<tr><td style="${textStyle}">${phoneParts.join(" | ")}</td></tr>`
-      : "";
-
-    const emailRow = email
-      ? `<tr><td style="${textStyle}">E: <a href="mailto:${esc(email)}" style="color: #222222; text-decoration: none;">${esc(email)}</a></td></tr>`
-      : "";
-
-    const formerlyRow = subObj.formerlyText
-      ? `<tr><td style="font-family: Arial, Helvetica, sans-serif; font-size: 10px; line-height: 14px; color: ${subObj.color};">${esc(subObj.formerlyText)}</td></tr>`
-      : "";
-
-    const branchRows = branchObj.lines.map(line =>
-      `<tr><td style="${textStyle}">${esc(line)}</td></tr>`
-    ).join("");
-
-    const bannerUrl = `${BASE_ASSET_URL}/${subObj.bannerFile}`;
-    const disclaimerRow = subObj.disclaimerText
-      ? `
-        ${spacerRow(6)}
-        <tr>
-          <td style="font-family: Arial, Helvetica, sans-serif; font-size: 9px; line-height: 12px; font-weight: bold; color: #222222;">
-            ${esc(subObj.disclaimerText)}
-          </td>
-        </tr>
-      `
-      : "";
-
-    const html = `
-      <table cellpadding="0" cellspacing="0" border="0" style="border-collapse: collapse; mso-table-lspace: 0pt; mso-table-rspace: 0pt; font-family: Arial, Helvetica, sans-serif;">
-        <tr>
-          <td style="font-family: Arial, Helvetica, sans-serif; font-size: 11px; line-height: 14px; font-weight: bold; color: #222222;">
-            ${name}
-          </td>
-        </tr>
-        <tr>
-          <td style="font-family: Arial, Helvetica, sans-serif; font-size: 11px; line-height: 14px; font-weight: normal; color: #222222;">
-            ${title}
-          </td>
-        </tr>
-        ${identityBlock}
-        ${phoneRow}
-        ${emailRow}
-        ${(phoneRow || emailRow) ? spacerRow(8) : ""}
-        <tr>
-          <td style="${textStyle}">${esc(subObj.entityName)}</td>
-        </tr>
-        ${formerlyRow}
-        ${branchRows}
-        <tr>
-          <td style="font-family: Arial, Helvetica, sans-serif; font-size: 10px; line-height: 14px;">
-            <a href="https://www.firstassurance.co.ke" target="_blank" style="color: ${subObj.color}; text-decoration: none;">www.firstassurance.co.ke</a>
-          </td>
-        </tr>
-        ${spacerRow(12)}
-        <tr>
-          <td style="line-height: 0; font-size: 0;">
-            <a href="${subObj.bannerLink}" target="_blank" style="text-decoration: none; border: 0;">
-              <img src="${bannerUrl}" alt="First Assurance ${esc(subObj.label)}" width="460" height="60" style="display: block; border: 0; width: 460px; height: 60px;" />
-            </a>
-          </td>
-        </tr>
-        ${disclaimerRow}
-      </table>
-    `;
-
-    elOutput.innerHTML = html;
-  }
-
-  // Bind live updates & clear error styling on input
-  [elName, elTitle, elOffice, elMobile, elEmail, elBranch].forEach(el => {
-    el.addEventListener("input", () => {
-      el.classList.remove("input-error");
-      renderSignature();
-    });
-    el.addEventListener("change", () => {
-      el.classList.remove("input-error");
-      renderSignature();
-    });
-  });
-
-  if (elToggleLogo) {
-    elToggleLogo.addEventListener("change", renderSignature);
-  }
-
-  // Validate required fields & Copy Rich-Text HTML
-  document.getElementById("copyBtn").addEventListener("click", async () => {
-    const status = document.getElementById("statusMsg");
-    const requiredFields = [
-      { el: elName, label: "Full Name" },
-      { el: elTitle, label: "Job Title" },
-      { el: elOffice, label: "Office Line" },
-      { el: elEmail, label: "Work Email" }
-    ];
-
-    let missing = [];
-    requiredFields.forEach(item => {
-      if (!item.el.value.trim()) {
-        item.el.classList.add("input-error");
-        missing.push(item.label);
-      } else {
-        item.el.classList.remove("input-error");
-      }
-    });
-
-    if (missing.length > 0) {
-      status.textContent = `Please fill in the required field(s): ${missing.join(", ")}.`;
-      status.className = "status-msg status-error";
-      return;
-    }
-
-    const htmlContent = elOutput.innerHTML;
-    const plainText = elOutput.innerText;
-
-    try {
-      const htmlBlob = new Blob([htmlContent], { type: "text/html" });
-      const textBlob = new Blob([plainText], { type: "text/plain" });
-      await navigator.clipboard.write([
-        new ClipboardItem({
-          "text/html": htmlBlob,
-          "text/plain": textBlob
-        })
-      ]);
-      status.textContent = "Signature copied! Paste it directly into Outlook Signatures.";
-      status.className = "status-msg status-success";
-    } catch (err) {
-      const range = document.createRange();
-      range.selectNodeContents(elOutput);
-      const sel = window.getSelection();
-      sel.removeAllRanges();
-      sel.addRange(range);
-      document.execCommand("copy");
-      sel.removeAllRanges();
-      status.textContent = "Signature copied! Paste it directly into Outlook Signatures.";
-      status.className = "status-msg status-success";
-    }
-  });
-
-  renderSignature();
-</script>
-</body>
-</html>
+Step 1: Save or Copy-Paste This Complete index.html Into GitHubExport to Sheets
+`;
+elOutput.innerHTML = html;
+}
+// Send copy event to Google Sheet (fails silently so clipboard copy never blocks)
+function logToGoogleSheet() {
+if (!TRACKING_WEBHOOK_URL) return;
+const subObj = SUBSIDIARIES.find(s => s.id === elSub.value) || SUBSIDIARIES[0];
+const branchObj = BRANCHES.find(b => b.id === elBranch.value) || BRANCHES[0];
+const payload = {
+fullName: elName.value.trim(),
+jobTitle: elTitle.value.trim(),
+subsidiary: First Assurance - ${subObj.label},
+officeLine: elOffice.value.trim(),
+mobileLine: elMobile.value.trim(),
+email: elEmail.value.trim(),
+branch: branchObj.dropdownLabel
+};
+fetch(TRACKING_WEBHOOK_URL, {
+method: "POST",
+mode: "no-cors",
+headers: { "Content-Type": "text/plain;charset=utf-8" },
+body: JSON.stringify(payload)
+}).catch(() => {});
+}
+// Bind live updates & clear error styling on input
+[elName, elTitle, elOffice, elMobile, elEmail, elBranch].forEach(el => {
+el.addEventListener("input", () => {
+el.classList.remove("input-error");
+renderSignature();
+});
+el.addEventListener("change", () => {
+el.classList.remove("input-error");
+renderSignature();
+});
+});
+elToggleLogo.addEventListener("change", renderSignature);
+// Validate required fields, Copy Rich-Text HTML, & Log to Sheet
+document.getElementById("copyBtn").addEventListener("click", async () => {
+const status = document.getElementById("statusMsg");
+const requiredFields = [
+{ el: elName, label: "Full Name" },
+{ el: elTitle, label: "Job Title" },
+{ el: elOffice, label: "Office Line" },
+{ el: elEmail, label: "Work Email" }
+];
+let missing = [];
+requiredFields.forEach(item => {
+if (!item.el.value.trim()) {
+item.el.classList.add("input-error");
+missing.push(item.label);
+} else {
+item.el.classList.remove("input-error");
+}
+});
+if (missing.length > 0) {
+status.textContent = Please fill in the required field(s): ${missing.join(", ")}.;
+status.className = "status-msg status-error";
+return;
+}
+const htmlContent = elOutput.innerHTML;
+const plainText = elOutput.innerText;
+try {
+const htmlBlob = new Blob([htmlContent], { type: "text/html" });
+const textBlob = new Blob([plainText], { type: "text/plain" });
+await navigator.clipboard.write([
+new ClipboardItem({
+"text/html": htmlBlob,
+"text/plain": textBlob
+})
+]);
+logToGoogleSheet();
+status.textContent = "Signature copied! Paste it directly into Outlook Signatures.";
+status.className = "status-msg status-success";
+} catch (err) {
+const range = document.createRange();
+range.selectNodeContents(elOutput);
+const sel = window.getSelection();
+sel.removeAllRanges();
+sel.addRange(range);
+document.execCommand("copy");
+sel.removeAllRanges();
+logToGoogleSheet();
+status.textContent = "Signature copied! Paste it directly into Outlook Signatures.";
+status.className = "status-msg status-success";
+}
+});
+renderSignature();
